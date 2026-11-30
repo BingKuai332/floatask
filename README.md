@@ -16,6 +16,8 @@
 
 > **Windows 便携版下载**：[Releases](https://github.com/BingKuai332/floatask/releases/latest) · **更新日志**：[CHANGELOG.md](CHANGELOG.md)
 
+> **实验性 Rust + WebView2 版** [构建与运行](native/webview/README.md)
+
 <p align="center">
   <img src="docs/result.png" width="330" alt="浮问解释窗口">
   <img src="docs/settings.png" width="440" alt="浮问设置界面">
