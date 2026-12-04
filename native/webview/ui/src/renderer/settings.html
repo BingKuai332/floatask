@@ -1,0 +1,466 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self' data: floatask-font:;">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="ornaments.css"><link rel="stylesheet" href="controls.css">
+  <link rel="stylesheet" href="settings.css">
+  <title data-i18n="settings.title">浮问设置</title>
+</head>
+<body>
+  <div class="shell">
+    <div class="card">
+      <div class="contour-field contour-field--page" aria-hidden="true"><i class="contour-base"></i><i class="contour-index"></i></div>
+      <header class="titlebar drag">
+        <div class="brand">
+          <img class="brand-logo" src="../../resources/icon.png" alt="">
+          <div>
+            <div class="brand-title" data-i18n="settings.title">浮问设置</div>
+            <div class="brand-sub">FLOATASK · <span data-i18n="settings.subtitle">屏幕理解助手</span></div>
+          </div>
+        </div>
+        <button id="closeBtn" class="icon-btn no-drag" data-i18n-title="common.close" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="m6 6 12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </header>
+
+      <div class="body-row">
+      <nav class="settings-nav" aria-label="设置导航">
+        <button type="button" class="settings-nav-item active" aria-current="page" data-panel="model" data-i18n="settings.navModel">模型服务</button>
+        <button type="button" class="settings-nav-item" data-panel="web" data-i18n="settings.navWeb">联网检索</button>
+        <button type="button" class="settings-nav-item" data-panel="general" data-i18n="settings.navGeneral">通用与快捷键</button>
+        <button type="button" class="settings-nav-item" data-panel="privacy" data-i18n="settings.navPrivacy">历史与隐私</button>
+        <button type="button" class="settings-nav-item" data-panel="appearance" data-i18n="settings.navAppearance">外观与阅读</button>
+        <button type="button" class="settings-nav-item" data-panel="updates" data-i18n="settings.navUpdates">更新与关于</button>
+      </nav>
+
+      <div class="scroll-body">
+        <section id="welcome" class="welcome" hidden="">
+          <div class="welcome-kicker" data-i18n="settings.welcomeKicker">欢迎使用</div>
+          <h1 data-i18n="settings.welcomeTitle">框一下，就懂了。</h1>
+          <p data-i18n="settings.welcomeBody">选中任何软件或网页上的一段内容，浮问会结合上下文，用几句话说清它是什么、有什么用。之后还可以在这个小窗口里继续追问、联网核查。</p>
+          <ol class="steps">
+            <li><span>1</span><span data-i18n="settings.step1">填一个模型服务的 API Key</span></li>
+            <li><span>2</span><span><span data-i18n="settings.step2Prefix">按</span> <b id="welcomeHotkey">Alt+Q</b> <span data-i18n="settings.step2Suffix">框选屏幕</span></span></li>
+            <li><span>3</span><span data-i18n="settings.step3">在浮窗里继续追问</span></li>
+          </ol>
+          <div class="welcome-actions">
+            <a id="getKeyLink" class="link" href="#">获取 DeepSeek Key ↗</a>
+            <span class="welcome-note" data-i18n="settings.welcomeNote">也可以使用本地 Ollama，数据不出本机。</span>
+          </div>
+        </section>
+
+        <section class="section" data-panel-section="model">
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="settings.modelTitle">模型服务</h2>
+              <p data-i18n="settings.modelDesc">任何 OpenAI 兼容接口都可以接入。解释质量主要取决于这里的模型。</p>
+            </div>
+            <span id="providerBadge" class="section-badge">DeepSeek</span>
+          </div>
+
+          <div id="providerGrid" class="provider-grid"></div>
+
+          <div class="form-grid">
+            <label class="field span-2">
+              <span class="field-label">Base URL</span>
+              <input id="baseUrl" type="text" spellcheck="false" placeholder="https://api.deepseek.com/v1">
+              <span class="field-help" data-i18n-html="settings.baseUrlHelpHtml">通常以 <code>/v1</code> 结尾；自定义服务也可直接填完整的 <code>/chat/completions</code> 地址。</span>
+            </label>
+
+            <label class="field">
+              <span class="field-label" data-i18n="settings.modelNameLabel">模型名称</span>
+              <input id="model" type="text" spellcheck="false" placeholder="deepseek-chat">
+            </label>
+
+            <label class="field">
+              <span class="field-label" data-i18n="settings.apiKeyLabel">API Key</span>
+              <div class="secret-wrap">
+                <input id="apiKey" type="password" spellcheck="false" autocomplete="off" placeholder="sk-…">
+                <button id="toggleKeyBtn" class="secret-btn" type="button">显示</button>
+              </div>
+              <span id="keyHelp" class="field-help">保存在本机，使用系统加密。</span>
+            </label>
+          </div>
+
+          <div class="inline-row">
+            <label class="switch-row">
+              <span class="switch">
+                <input id="vision" type="checkbox">
+                <i></i>
+              </span>
+              <span>
+                <b data-i18n="settings.visionTitle">截图理解</b>
+                <small data-i18n="settings.visionDesc">把框选画面一并发给模型，适合图表、界面和无法 OCR 的内容。需要模型支持视觉。</small>
+              </span>
+            </label>
+            <button id="clearKeyBtn" class="link-btn danger" type="button">清除已保存的 Key</button>
+          </div>
+
+          <div class="test-row">
+            <button id="testBtn" class="btn" type="button">
+              <span class="test-dot"></span>
+              <span data-i18n="settings.testBtn">测试连接</span>
+            </button>
+            <span id="testResult" class="test-result"></span>
+          </div>
+        </section><section class="section" id="taskModelsSection" data-panel-section="model"><div class="section-head"><div><h2 data-i18n="models.title"></h2><p data-i18n="models.desc"></p></div></div><div id="modelProfiles"></div></section><section class="section" id="updatesSection" data-panel-section="updates" hidden><div class="section-head"><div><h2 data-i18n="update.title"></h2><p data-i18n="update.desc"></p></div></div><label class="switch-row"><span class="switch"><input id="autoCheckUpdates" type="checkbox"><i></i></span><span><b data-i18n="update.auto"></b><small data-i18n="update.autoNote"></small></span></label><div class="inline-actions"><button id="checkUpdatesBtn" class="btn" type="button" data-i18n="update.check"></button><button id="downloadUpdateBtn" class="btn" type="button" data-i18n="update.download" hidden=""></button><button id="installUpdateBtn" class="btn primary" type="button" data-i18n="update.install" disabled=""></button></div><p id="updateStatus" role="status" class="note"></p><p id="updateDevNote" class="note" data-i18n="update.devNote" hidden=""></p></section>
+
+        <section class="section" data-panel-section="web" hidden>
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="settings.webTitle">联网检索</h2>
+              <p data-i18n="settings.webDesc">解释时先搜索网页，再让模型结合资料回答，并列出出处。</p>
+            </div>
+          </div>
+
+          <div class="inline-row">
+            <label class="switch-row">
+              <span class="switch">
+                <input id="webEnabled" type="checkbox">
+                <i></i>
+              </span>
+              <span>
+                <b data-i18n="settings.webOnTitle">默认开启联网</b>
+                <small data-i18n="settings.webOnDesc">每次框选和追问都会先检索。也可以在浮窗里随时关闭。</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="form-grid compact">
+            <label class="field">
+              <span class="field-label" data-i18n="settings.searchProviderLabel">检索服务</span>
+              <small id="searchPluginErrors" class="field-help"></small>
+              <select id="searchProvider">
+                <option value="bing" data-i18n="settings.searchBing">必应 Bing（免 Key）</option>
+                <option value="searxng" data-i18n="settings.searchSearxng">SearXNG（自建实例）</option>
+                <option value="off" data-i18n="settings.searchOff">关闭检索</option>
+              </select>
+            </label>
+            <label class="field" id="searxngField">
+              <span class="field-label" data-i18n="settings.searxngLabel">SearXNG 地址</span>
+              <input id="searxngUrl" type="text" spellcheck="false" placeholder="https://search.example.com">
+              <span class="field-help" data-i18n-html="settings.searxngHelpHtml">需要实例开启 JSON 输出（<code>format=json</code>）。</span>
+            </label>
+          </div>
+
+          <p class="note" data-i18n="settings.webNote">联网时会把你框选的文字片段作为搜索词发送给搜索引擎。若内容涉密，请关闭联网。</p>
+        </section>
+
+        <section class="section" data-panel-section="general" hidden>
+<div class="form-grid compact">
+  <label class="field">
+    <span class="field-label">OCR / 识别语言</span>
+    <select id="ocrLanguage"><option value="">自动 / Auto</option></select>
+  </label>
+  <label class="field">
+    <span class="field-label">图像预处理 / Preprocessing</span>
+    <select id="ocrTreatment">
+      <option value="original">原图 / Original</option>
+      <option value="grayscale">灰度 / Grayscale</option>
+      <option value="contrast">增强对比度 / Contrast</option>
+      <option value="binary">二值化 / Binary</option>
+    </select>
+  </label>
+  <label class="switch-row ocr-upscale">
+    <span class="switch"><input type="checkbox" id="ocrUpscale"><i></i></span>
+    <span><b data-i18n="settings.ocrUpscale">小字放大</b></span>
+  </label>
+</div>
+
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="settings.usageTitle">使用方式</h2>
+              <p data-i18n="settings.usageDesc">快捷键在全局生效；悬浮球可以拖动到顺手的位置。</p>
+            </div>
+          </div>
+
+          <div class="form-grid compact">
+            <label class="field">
+              <span class="field-label" data-i18n="settings.hotkeyLabel">框选快捷键</span>
+              <input id="hotkey" type="text" readonly="" aria-label="Capture shortcut"><div class="inline-actions"><button id="recordHotkeyBtn" class="btn" type="button" data-i18n="hotkey.record">录制快捷键</button><button id="resetHotkeyBtn" class="btn ghost" type="button" data-i18n="hotkey.reset">恢复 Alt+Q</button></div>
+              <span id="hotkeyHelp" class="field-help">如果被其他软件占用，会自动换一个可用组合。</span><span class="field-help" data-i18n="hotkey.hint"></span>
+            </label>
+            <div class="field">
+              <span class="field-label" data-i18n="settings.bubbleLabel">悬浮球</span>
+              <label class="switch-row tight">
+                <span class="switch">
+                  <input id="showBubble" type="checkbox">
+                  <i></i>
+                </span>
+                <span><b data-i18n="settings.showBubbleTitle">显示悬浮球</b><small data-i18n="settings.showBubbleDesc">始终浮在其他窗口上方，点击即可框选。</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-grid compact">
+            <label class="field">
+              <span class="field-label" data-i18n="settings.languageLabel">界面语言</span>
+              <select id="language">
+                <option value="zh-CN" data-i18n="settings.langZh">简体中文</option>
+                <option value="en" data-i18n="settings.langEn">English</option>
+              </select>
+              <span class="field-help" data-i18n="settings.languageNote">切换立即生效；AI 解释所用的语言也会随之切换。</span>
+            </label>
+          </div>
+
+          <div class="inline-row">
+            <label class="switch-row">
+              <span class="switch">
+                <input id="autoLaunch" type="checkbox">
+                <i></i>
+              </span>
+              <span>
+                <b data-i18n="settings.autoLaunchTitle">开机自动启动</b>
+                <small id="autoLaunchHelp">登录 Windows 后自动在托盘运行。</small>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="section" data-panel-section="privacy" hidden>
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="settings.historyTitle">历史记录</h2>
+              <p data-i18n="settings.historyDesc">每次解释与追问自动保存在本机，可查看、收藏、搜索，并继续对话。</p>
+            </div>
+          </div>
+
+          <div class="inline-row">
+            <label class="switch-row">
+              <span class="switch">
+                <input id="saveHistory" type="checkbox">
+                <i></i>
+              </span>
+              <span>
+                <b data-i18n="settings.saveHistoryTitle">自动保存历史</b>
+                <small data-i18n="settings.saveHistoryDesc">记录保存在本机 history.json，不会发送到任何地方。</small>
+              </span>
+            </label>
+            <button id="openHistoryBtn" class="btn" type="button" data-i18n="settings.openHistoryBtn">打开历史记录…</button>
+          </div>
+          <div class="form-grid compact">
+            <label class="field">
+              <span class="field-label" data-i18n="settings.retentionLabel">记录保留期限</span>
+              <select id="historyRetention">
+                <option value="30">30</option>
+                <option value="90">90</option>
+                <option value="180">180</option>
+                <option value="0" data-i18n="settings.retentionForever">永久保留</option>
+              </select>
+              <span class="field-help" data-i18n="settings.retentionNote">到期后自动清理未收藏记录；收藏始终保留。清除历史不影响 API Key 与模型配置。</span>
+            </label>
+          </div>
+          <p class="note" data-i18n="settings.historyNote">关闭后新的会话不再记录，已有记录仍会保留。</p>
+        </section>
+
+        <section class="section" data-panel-section="appearance" hidden>
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="settings.fontTitle">字体与阅读</h2>
+              <p data-i18n="settings.fontDesc">选择字体、字号和行高；可以只改解释内容，也可以应用到整个界面。</p>
+            </div>
+          </div>
+
+          <div class="font-setting-row">
+            <div class="font-current">
+              <span class="font-current-label" data-i18n="settings.currentReadingFont">当前阅读字体</span>
+              <b id="currentFontLabel">系统默认</b>
+              <small id="currentFontMeta">12.8px · 行高 1.72</small>
+            </div>
+            <button id="openFontBtn" class="btn" type="button" data-i18n="settings.openFontBtn">打开字体设置…</button>
+          </div>
+          <p class="note" data-i18n="settings.fontNote">字体列表来自 Windows 已安装字体；安装新字体后重新打开字体窗口即可看到。</p>
+
+          <div class="appearance-grid">
+            <div class="field">
+              <span class="field-label" data-i18n="theme.label">界面主题</span>
+              <div class="theme-options" id="themeControl" role="radiogroup" aria-label="主题">
+                <button type="button" class="theme-option segmented-option" id="themeOption-system" data-theme-value="system" role="radio" aria-checked="false">
+                  <span class="theme-preview theme-preview-system" aria-hidden="true">
+                    <span class="theme-system-half" data-theme="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"></path></svg></span>
+                    <span class="theme-system-half" data-theme="dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"></path></svg></span>
+                  </span>
+                  <span class="theme-option-copy"><b data-i18n="theme.system">跟随系统</b><small data-i18n="theme.systemHint">自动切换</small></span>
+                  <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 12 4 4 8-9"></path></svg></span>
+                </button>
+                <button type="button" class="theme-option segmented-option" id="themeOption-light" data-theme-value="light" role="radio" aria-checked="false">
+                  <span class="theme-preview" data-theme="light" aria-hidden="true"><span class="theme-mini-window"><i></i><span><b></b><em></em><em></em></span></span></span>
+                  <span class="theme-option-copy"><b data-i18n="theme.light">朝日</b><small data-i18n="theme.lightHint">浅色主题</small></span>
+                  <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 12 4 4 8-9"></path></svg></span>
+                </button>
+                <button type="button" class="theme-option segmented-option" id="themeOption-dark" data-theme-value="dark" role="radio" aria-checked="false">
+                  <span class="theme-preview" data-theme="dark" aria-hidden="true"><span class="theme-mini-window"><i></i><span><b></b><em></em><em></em></span></span></span>
+                  <span class="theme-option-copy"><b data-i18n="theme.dark">近月</b><small data-i18n="theme.darkHint">深色主题</small></span>
+                  <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 12 4 4 8-9"></path></svg></span>
+                </button>
+                <button type="button" class="theme-option segmented-option" id="themeOption-industrial" data-theme-value="industrial" role="radio" aria-checked="false">
+                  <span class="theme-preview" data-theme="industrial" aria-hidden="true"><span class="theme-mini-window"><i></i><span><b></b><em></em><em></em></span></span></span>
+                  <span class="theme-option-copy"><b data-i18n="theme.industrial">前哨</b><small data-i18n="theme.industrialHint">深色 · 切角</small></span>
+                  <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 12 4 4 8-9"></path></svg></span>
+                </button>
+              </div>
+            </div>
+            <div class="appearance-controls">
+              <div class="field">
+                <div class="field-label-row"><label class="field-label" for="fontSizeControl" data-i18n="settings.sizeLabel">正文字号</label><output id="fontSizeValue" for="fontSizeControl">14 px</output></div>
+                <input id="fontSizeControl" class="font-size-control" type="range" min="12" max="16" step="0.1" value="14" aria-valuetext="14 px">
+                <div class="slider-ticks" aria-hidden="true"><span>12</span><span>14</span><span>16</span></div>
+              </div>
+              <div class="field">
+                <span class="field-label" data-i18n="settings.densityLabel">阅读密度</span>
+                <div class="segmented" id="densityControl" aria-label="阅读密度">
+                  <button type="button" class="segmented-option" id="densityOption-compact" data-density-value="compact" data-i18n="settings.densityCompact">紧凑</button>
+                  <button type="button" class="segmented-option" id="densityOption-standard" data-density-value="standard" data-i18n="settings.densityStandard">标准</button>
+                  <button type="button" class="segmented-option" id="densityOption-relaxed" data-density-value="relaxed" data-i18n="settings.densityRelaxed">宽松</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="reading-preview-wrap">
+            <div class="reading-preview-meta"><span id="readingPreviewTheme" class="field-label">阅读预览</span><span id="readingPreviewMeta">14 px / 1.72</span></div>
+            <div id="readingPreview" class="reading-preview" data-density="standard">
+              <div class="reading-preview-brand"><img src="../../resources/icon.png" alt=""><span data-i18n="settings.previewBrand">浮问 · 阅读</span></div>
+              <div class="reading-preview-sample" data-i18n-html="settings.previewSample"><b>Transformer</b> 是一种基于自注意力机制的神经网络架构，用来处理长上下文。</div>
+              <div class="reading-preview-summary" data-i18n="settings.previewSummary">一句话总结：用自己的话复述，再决定是否需要深入阅读。</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section privacy" data-panel-section="privacy" hidden>
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="settings.privacyTitle">隐私说明</h2>
+              <p data-i18n="settings.privacyDesc">哪些数据留在本机，哪些会发出去。</p>
+            </div>
+          </div>
+          <ul class="privacy-list">
+            <li data-i18n-html="settings.privacy1Html"><b>截图</b>只用于本机 OCR；只有开启“截图理解”时，压缩后的截图才会发送给你配置的模型服务。</li>
+            <li data-i18n-html="settings.privacy2Html"><b data-i18n="result.ocrTitle">识别文字</b>会发送给模型服务；开启联网时，搜索词片段会发送给搜索引擎。</li>
+            <li data-i18n-html="settings.privacy3Html"><b data-i18n="settings.apiKeyLabel">API Key</b>只保存在本机，使用 Windows 系统加密（DPAPI），不会发送给除模型服务之外的任何地方。</li>
+            <li data-i18n="settings.privacy4">浮问没有自建服务器，也不收集使用数据。</li>
+          </ul>
+        </section>
+
+        <section class="section about-card" data-panel-section="updates" hidden>
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="about.title">关于</h2>
+              <p data-i18n="about.desc">版本、开放许可与诊断信息。</p>
+            </div>
+          </div>
+          <div class="about-head"><span data-i18n="common.appName">浮问</span> · v<span id="aboutVersion">0.1.0</span></div>
+          <div class="about-links">
+            <button type="button" class="link-btn" data-external="https://github.com/BingKuai332/floatask" data-i18n="about.github">GitHub 仓库与问题反馈</button>
+            <button type="button" class="link-btn" data-external="https://github.com/BingKuai332/floatask/releases" data-i18n="about.releases">版本发布说明</button>
+            <button type="button" class="link-btn" data-external="https://github.com/BingKuai332/floatask/blob/main/LICENSE" data-i18n="about.license">MIT 许可与第三方组件许可</button>
+          </div>
+          <div class="about-diagnostics">
+            <button id="diagPreviewBtn" class="btn" type="button" data-i18n="about.diagnostics">诊断信息</button>
+            <pre id="diagPreview" class="diag-preview" hidden spellcheck="false"></pre>
+            <button id="diagCopyBtn" class="btn" type="button" hidden data-i18n="about.copyDiagnostics">复制诊断信息</button>
+          </div>
+          <p class="note" data-i18n="about.diagNote">仅包含版本、系统、DPI、显示配置与脱敏错误码；不包含密钥、识别文字、截图或对话内容。复制前可先预览。</p>
+        </section>
+        <div class="version-line" data-panel-section="updates" hidden>
+          <span><span data-i18n="common.appName">浮问</span> <span id="version">0.1.0</span></span>
+          <span>Windows · Electron</span>
+        </div>
+      </div>
+      </div>
+
+      <footer class="settings-footer">
+        <button id="saveBtn" class="btn primary no-drag" type="button" data-i18n="settings.saveBtn">保存更改</button>
+      </footer>
+
+      <div id="onboarding" class="onboarding" data-step="1" hidden>
+        <div class="ob-header">
+          <b data-i18n="ob.title">浮问 FloatAsk</b>
+          <span data-i18n="ob.tagline">框一下，就懂了。</span>
+        </div>
+        <div class="ob-steps" id="obSteps">
+          <span class="ob-step" data-ob-step="1" data-i18n="ob.stepModel">模型服务</span>
+          <span class="ob-step" data-ob-step="2" data-i18n="ob.stepHotkey">快捷键与隐私</span>
+          <span class="ob-step" data-ob-step="3" data-i18n="ob.stepReady">开始使用</span>
+        </div>
+
+        <div class="ob-pane" data-ob-pane="1">
+          <h2 data-i18n="ob.modelHeadline">先连接一个模型服务</h2>
+          <p class="ob-desc" data-i18n="ob.modelDesc">使用任意 OpenAI 兼容接口。首次解释、追问和截图理解稍后可以在设置中分别配置。</p>
+          <div class="ob-providers" id="obProviders">
+            <button type="button" class="ob-provider" data-ob-provider="deepseek">
+              <b data-i18n="ob.presetDeepseek">DeepSeek</b>
+              <small data-i18n="ob.presetDeepseekNote">推荐 · 国内可直连</small>
+            </button>
+            <button type="button" class="ob-provider" data-ob-provider="openai">
+              <b data-i18n="ob.presetOpenai">OpenAI 兼容</b>
+              <small data-i18n="ob.presetOpenaiNote">自建或第三方服务</small>
+            </button>
+            <button type="button" class="ob-provider" data-ob-provider="ollama">
+              <b data-i18n="ob.presetOllama">本地 Ollama</b>
+              <small data-i18n="ob.presetOllamaNote">模型留在本机</small>
+            </button>
+            <button type="button" class="ob-provider" data-ob-provider="gemini-native" hidden><b>Gemini API</b><small>Google GenerateContent</small></button>
+            <button type="button" class="ob-provider" data-ob-provider="claude" hidden><b>Claude</b><small>Anthropic Messages</small></button>
+          </div>
+          <label class="field ob-key-field">
+            <span class="field-label" data-i18n="ob.endpointLabel">API 端点</span>
+            <input id="obEndpoint" type="url" spellcheck="false" autocomplete="off">
+          </label>
+          <label class="field ob-key-field">
+            <span class="field-label" data-i18n="settings.modelNameLabel">模型名称</span>
+            <input id="obModel" type="text" spellcheck="false" autocomplete="off">
+          </label>
+          <label class="field ob-key-field">
+            <span class="field-label" data-i18n="ob.keyLabel">API Key · 使用 Windows DPAPI 加密</span>
+            <input id="obKey" type="password" spellcheck="false" autocomplete="off" data-i18n-ph="ob.keyPlaceholder" placeholder="sk-…">
+            <small class="field-help" data-i18n="ob.keyLocalNote">密钥不会写入明文配置；测试连接只向当前服务发送必要请求。</small>
+          </label>
+          <div class="inline-actions">
+            <button id="obTest" class="btn" type="button" data-i18n="ob.test">测试连接</button>
+            <span id="obTestResult" class="test-result" role="status"></span>
+          </div>
+          <p id="obError" class="ob-error" role="alert"></p>
+        </div>
+
+        <div class="ob-pane" data-ob-pane="2" hidden>
+          <h2 data-i18n="ob.hotkeyHeadline">试试你的框选快捷键</h2>
+          <p class="ob-desc" data-i18n="ob.hotkeyDesc">按下组合键即可录制；若系统占用，可修改后继续。</p>
+          <div class="ob-hotkey-row">
+            <kbd id="obHotkey" class="kbd">Alt+Q</kbd>
+            <button id="obRecord" class="btn" type="button" data-i18n="ob.record">录制快捷键</button>
+          </div>
+          <p class="note" id="obOcrNote" data-i18n="ob.ocrNote">本机 OCR · 始终启用。识别文字会随模型请求发送；原始截图默认只保留在本机，截图理解默认关闭、可在需要时开启。</p>
+        </div>
+
+        <div class="ob-pane" data-ob-pane="3" hidden>
+          <div class="ob-ready">
+            <div class="ob-ready-mark" aria-hidden="true">浮</div>
+            <h2 data-i18n="ob.readyTitle">准备就绪</h2>
+            <p class="ob-desc" data-i18n="ob.readyDesc">在任意页面按下快捷键，框选你想理解的内容。</p>
+            <div class="ob-ready-actions">
+              <button id="obStart" class="btn primary" type="button" data-i18n="ob.startCapture">开始第一次框选</button>
+              <button id="obFullSettings" class="btn ghost" type="button" data-i18n="ob.fullSettings">打开完整设置</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ob-footer">
+          <button id="obBack" class="btn ghost" type="button" data-i18n="ob.back">上一步</button>
+          <button id="obLater" class="btn ghost" type="button" data-i18n="ob.later">稍后配置</button>
+          <button id="obNext" class="btn primary" type="button" data-i18n="ob.next">下一步</button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast"></div>
+    </div>
+  </div>
+
+  <script src="../shared/i18n.js"></script><script src="i18n-client.js"></script><script src="font-utils.js"></script><script src="../shared/theme-ids.js"></script><script src="theme.js"></script><script src="focus.js"></script>
+
+  <script src="../shared/hotkeys.js"></script><script src="settings-advanced.js"></script><script src="settings.js"></script>
+
+
+</body></html>
